@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .setting-card {
+            transition: all 0.2s ease;
+        }
+        .setting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px -5px rgba(0, 0, 0, 0.1);
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d1d5db;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #8B5CF6;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        .badge {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-10 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <a href="client_list.html" class="mr-4 text-gray-700 hover:text-purple-600">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+                    <p class="text-gray-500 text-sm">Manage your TailorFit preferences</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="text-sm font-semibold text-purple-600">v1.0.0</div>
+                <div class="text-xs text-gray-500">Prototype</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Section -->
+    <div class="mx-6 mt-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5">
+            <div class="flex items-center">
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white text-2xl font-bold mr-4">
+                    D
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900">Daniel's Tailor Shop</h2>
+                    <p class="text-gray-600">Premium Account</p>
+                    <div class="flex items-center mt-1">
+                        <span class="text-xs bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-800 px-2 py-1 rounded-full">
+                            <i class="fas fa-crown mr-1"></i> 14 days left in trial
+                        </span>
+                    </div>
+                </div>
+                <a href="#" class="text-purple-600 hover:text-purple-800">
+                    <i class="fas fa-edit text-xl"></i>
+                </a>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mt-6">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900">8</div>
+                    <div class="text-sm text-gray-500">Clients</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900">42</div>
+                    <div class="text-sm text-gray-500">Measurements</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-gray-900">5</div>
+                    <div class="text-sm text-gray-500">Orders</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Categories -->
+    <div class="mx-6 mt-6 space-y-6">
+        <!-- App Preferences -->
+        <div class="setting-card bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900 text-lg flex items-center">
+                    <i class="fas fa-sliders-h mr-3 text-purple-600"></i>
+                    App Preferences
+                </h3>
+            </div>
+            
+            <div class="divide-y divide-gray-100">
+                <!-- Unit Preference -->
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-gray-900">Default Unit</div>
+                        <div class="text-sm text-gray-500">Centimeters or Inches</div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="setCm" class="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium">
+                            cm
+                        </button>
+                        <button id="setInch" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-300">
+                            inches
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Auto-save -->
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-gray-900">Auto-save Measurements</div>
+                        <div class="text-sm text-gray-500">Save automatically after AI processing</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <!-- Camera Sound -->
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-gray-900">Camera Shutter Sound</div>
+                        <div class="text-sm text-gray-500">Play sound when taking photos</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <!-- High Accuracy Mode -->
+                <div class="p-4 flex items-center justify-between">
+                    <div>
+                        <div class="font-medium text-gray-900 flex items-center">
+                            High Accuracy Mode
+                            <span class="ml-2 px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full badge">AI</span>
+                        </div>
+                        <div class="text-sm text-gray-500">Slower processing, better measurements</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account & Billing -->
+        <div class="setting-card bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900 text-lg flex items-center">
+                    <i class="fas fa-credit-card mr-3 text-green-600"></i>
+                    Account & Billing
+                </h3>
+            </div>
+            
+            <div class="divide-y divide-gray-100">
+                <!-- Subscription -->
+                <div class="p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="font-medium text-gray-900">Subscription Plan</div>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
+                            Premium Trial
+                        </span>
+                    </div>
+                    <p class="text-sm text-gray-500 mb-3">Unlimited clients & measurements. Trial ends in 14 days.</p>
+                    <button class="w-full py-2 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-lg font-medium hover:shadow transition">
+                        Upgrade to Pro - $9.99/month
+                    </button>
+                </div>
+                
+                <!-- Billing History -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">Billing History</div>
+                            <div class="text-sm text-gray-500">View invoices and receipts</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                
+                <!-- Payment Method -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">Payment Method</div>
+                            <div class="text-sm text-gray-500">Visa ending in 4242</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Help & Support -->
+        <div class="setting-card bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900 text-lg flex items-center">
+                    <i class="fas fa-question-circle mr-3 text-blue-600"></i>
+                    Help & Support
+                </h3>
+            </div>
+            
+            <div class="divide-y divide-gray-100">
+                <!-- Tutorial -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">Video Tutorials</div>
+                            <div class="text-sm text-gray-500">Learn how to use TailorFit</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                
+                <!-- FAQ -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">FAQ & Guides</div>
+                            <div class="text-sm text-gray-500">Common questions answered</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                
+                <!-- Contact Support -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">Contact Support</div>
+                            <div class="text-sm text-gray-500">We reply within 24 hours</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+                
+                <!-- Privacy -->
+                <a href="#" class="p-4 flex items-center justify-between hover:bg-gray-50 transition">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-900">Privacy & Data</div>
+                            <div class="text-sm text-gray-500">How we handle your data</div>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- About -->
+        <div class="setting-card bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="font-bold text-gray-900 text-lg flex items-center">
+                    <i class="fas fa-info-circle mr-3 text-gray-600"></i>
+                    About TailorFit
+                </h3>
+            </div>
+            
+            <div class="p-5">
+                <div class="flex items-center justify-center mb-4">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center">
+                        <i class="fas fa-vest text-white text-2xl"></i>
+                    </div>
+                </div>
+                <h4 class="text-center font-bold text-gray-900 text-xl mb-2">TailorFit AI</h4>
+                <p class="text-center text-gray-600 mb-4">
+                    AI-powered measurements for tailors and fashion designers.
+                    Making custom clothing faster, more accurate, and accessible.
+                </p>
+                
+                <div class="text-center text-sm text-gray-500 space-y-1">
+                    <div>Version 1.0.0 (Prototype)</div>
+                    <div>© 2024 TailorFit. All rights reserved.</div>
+                </div>
+                
+                <!-- Social Links -->
+                <div class="flex justify-center space-x-4 mt-6">
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="setting-card bg-white rounded-2xl shadow-sm border border-red-200 overflow-hidden">
+            <div class="p-5 border-b border-red-100 bg-red-50">
+                <h3 class="font-bold text-red-800 text-lg flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-3"></i>
+                    Danger Zone
+                </h3>
+            </div>
+            
+            <div class="p-5 space-y-4">
+                <button id="exportData" class="w-full py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition flex items-center justify-center">
+                    <i class="fas fa-download mr-3"></i> Export All Data
+                </button>
+                
+                <button id="deleteAccount" class="w-full py-3 border-2 border-red-300 text-red-700 rounded-lg font-medium hover:bg-red-50 transition flex items-center justify-center">
+                    <i class="fas fa-trash-alt mr-3"></i> Delete Account
+                </button>
+                
+                <button id="logout" class="w-full py-3 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition flex items-center justify-center">
+                    <i class="fas fa-sign-out-alt mr-3"></i> Log Out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex justify-around">
+        <a href="client_list.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-users text-xl"></i>
+            <span class="text-xs mt-1">Clients</span>
+        </a>
+        <a href="camera_capture.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-camera text-xl"></i>
+            <span class="text-xs mt-1">Camera</span>
+        </a>
+        <a href="settings.html" class="text-purple-600 flex flex-col items-center">
+            <i class="fas fa-cog text-xl"></i>
+            <span class="text-xs mt-1">Settings</span>
+        </a>
+    </div>
+
+    <p class="mt-12 pb-24 text-center text-gray-400 text-sm">Week 1: Static Prototype | Screen 10 of 10 - COMPLETE!</p>
+
+    <script>
+        // Unit Preference
+        document.getElementById('setCm').addEventListener('click', function() {
+            document.getElementById('setCm').classList.remove('bg-gray-200', 'text-gray-700');
+            document.getElementById('setCm').classList.add('bg-purple-600', 'text-white');
+            document.getElementById('setInch').classList.remove('bg-purple-600', 'text-white');
+            document.getElementById('setInch').classList.add('bg-gray-200', 'text-gray-700');
+            alert('Default unit set to centimeters');
+            // In real app: Save to localStorage or backend
+        });
+
+        document.getElementById('setInch').addEventListener('click', function() {
+            document.getElementById('setInch').classList.remove('bg-gray-200', 'text-gray-700');
+            document.getElementById('setInch').classList.add('bg-purple-600', 'text-white');
+            document.getElementById('setCm').classList.remove('bg-purple-600', 'text-white');
+            document.getElementById('setCm').classList.add('bg-gray-200', 'text-gray-700');
+            alert('Default unit set to inches');
+            // In real app: Save to localStorage or backend
+        });
+
+        // Toggle switches
+        document.querySelectorAll('.toggle-switch input').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const settingName = this.closest('.p-4').querySelector('.font-medium').textContent;
+                const status = this.checked ? 'enabled' : 'disabled';
+                console.log(`${settingName}: ${status}`);
+                // In real app: Save preference to backend
+            });
+        });
+
+        // Upgrade button
+        document.querySelector('button').addEventListener('click', function() {
+            if (this.textContent.includes('Upgrade')) {
+                if (confirm('Upgrade to Pro for $9.99/month?\n\nIncludes:\n• Unlimited clients\n• Priority AI processing\n• Advanced measurements\n• Phone support')) {
+                    alert('Redirecting to payment... (simulated)\n\nIn real app: Stripe checkout would open.');
+                }
+            }
+        });
+
+        // Danger zone buttons
+        document.getElementById('exportData').addEventListener('click', function() {
+            if (confirm('Export all your data (clients, measurements, photos)?\nThis may take a few minutes.')) {
+                alert('Preparing export... (simulated)\n\nYou will receive an email with download link.');
+            }
+        });
+
+        document.getElementById('deleteAccount').addEventListener('click', function() {
+            if (confirm('PERMANENTLY delete your account?\n\nThis will:\n• Delete all clients\n• Delete all measurements\n• Cancel subscription\n• Cannot be undone')) {
+                const confirmText = prompt('Type "DELETE" to confirm:');
+                if (confirmText === 'DELETE') {
+                    alert('Account deletion scheduled. (simulated)\n\nIn real app: Account would be deleted in 30 days.');
+                }
+            }
+        });
+
+        document.getElementById('logout').addEventListener('click', function() {
+            if (confirm('Log out of TailorFit?')) {
+                alert('Logged out. Redirecting to login... (simulated)');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            }
+        });
+
+        // All navigation links
+        document.querySelectorAll('a[href="#"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const section = this.querySelector('.font-medium').textContent;
+                alert(`Opening ${section}... (simulated in prototype)`);
+            });
+        });
+
+        // Store preferences in localStorage (for demo)
+        function savePreference(key, value) {
+            localStorage.setItem(`tailorfit_${key}`, value);
+        }
+
+        function loadPreference(key, defaultValue) {
+            return localStorage.getItem(`tailorfit_${key}`) || defaultValue;
+        }
+
+        // Initialize
+        const defaultUnit = loadPreference('default_unit', 'cm');
+        if (defaultUnit === 'cm') {
+            document.getElementById('setCm').click();
+        } else {
+            document.getElementById('setInch').click();
+        }
+    </script>
+</body>
+</html>

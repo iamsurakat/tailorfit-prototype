@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | Capture Pose</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        #poseOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .capture-flash {
+            animation: flash 0.5s ease-out;
+        }
+        @keyframes flash {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        #videoElement {
+            transform: scaleX(-1); /* Mirror front camera */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen">
+    <!-- Header -->
+    <div class="bg-black/80 text-white px-6 py-4 sticky top-0 z-20 backdrop-blur-sm">
+        <div class="flex items-center justify-between">
+            <a href="photo_guide.html" class="text-white hover:text-purple-300">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </a>
+            <div class="text-center">
+                <h1 class="text-xl font-bold">Capture Pose</h1>
+                <p class="text-sm text-gray-300" id="poseIndicator">Front Pose</p>
+            </div>
+            <div class="w-10"></div> <!-- Spacer for balance -->
+        </div>
+        <!-- Progress -->
+        <div class="mt-4">
+            <div class="flex items-center">
+                <div class="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
+                    <div id="captureProgress" class="h-full bg-gradient-to-r from-purple-500 to-blue-500 w-1/2"></div>
+                </div>
+                <span class="ml-3 text-sm font-semibold">1/2</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Camera Area -->
+    <div class="relative h-[70vh] overflow-hidden bg-black">
+        <!-- Video Feed -->
+        <video id="videoElement" autoplay playsinline class="w-full h-full object-cover"></video>
+        
+        <!-- Pose Overlay Graphic -->
+        <div id="poseOverlay" class="flex items-center justify-center">
+            <!-- Front Pose SVG Silhouette -->
+            <svg id="frontPose" width="60%" height="80%" viewBox="0 0 200 400" style="display: block;">
+                <path d="M100,50 C120,50 130,120 130,150 C130,200 120,250 100,250 C80,250 70,200 70,150 C70,120 80,50 100,50 Z" 
+                      fill="none" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Body outline -->
+                <path d="M100,90 L100,350" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Arms -->
+                <path d="M100,130 L60,110" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+                <path d="M100,130 L140,110" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Legs -->
+                <path d="M100,350 L80,390" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+                <path d="M100,350 L120,390" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="5,5"/>
+            </svg>
+            
+            <!-- Side Pose SVG Silhouette -->
+            <svg id="sidePose" width="60%" height="80%" viewBox="0 0 200 400" style="display: none;">
+                <path d="M120,50 C140,50 150,120 150,150 C150,200 140,250 120,250 C100,250 90,200 90,150 C90,120 100,50 120,50 Z" 
+                      fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Body outline -->
+                <path d="M120,90 L120,350" stroke="#10B981" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Arm -->
+                <path d="M120,130 L90,120" stroke="#10B981" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Legs -->
+                <path d="M120,350 L100,390" stroke="#10B981" stroke-width="3" stroke-dasharray="5,5"/>
+                <path d="M120,350 L140,390" stroke="#10B981" stroke-width="3" stroke-dasharray="5,5"/>
+                <!-- Scale object indicator -->
+                <circle cx="160" cy="200" r="15" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="5,5"/>
+                <text x="160" y="200" text-anchor="middle" fill="#F59E0B" font-size="12" dy=".3em">?</text>
+            </svg>
+        </div>
+
+        <!-- Capture Flash Effect -->
+        <div id="flashOverlay" class="absolute inset-0 bg-white opacity-0 pointer-events-none"></div>
+
+        <!-- Guidance Text -->
+        <div class="absolute bottom-32 left-0 right-0 text-center">
+            <div id="instructionText" class="inline-block bg-black/70 text-white px-6 py-3 rounded-full text-sm font-semibold backdrop-blur-sm">
+                <i class="fas fa-arrows-alt-h mr-2"></i>Align your body with the outline
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="bg-gray-900 p-6">
+        <div class="flex items-center justify-between max-w-2xl mx-auto">
+            <!-- Flip Camera (disabled in prototype) -->
+            <button id="flipButton" class="p-4 text-gray-400 hover:text-white disabled:opacity-30" disabled>
+                <i class="fas fa-sync-alt text-2xl"></i>
+            </button>
+
+            <!-- Capture Button -->
+            <button id="captureButton" 
+                    class="w-20 h-20 rounded-full border-4 border-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 flex items-center justify-center shadow-2xl">
+                <div class="w-16 h-16 rounded-full bg-white/20"></div>
+            </button>
+
+            <!-- Gallery/Upload -->
+            <button id="uploadButton" class="p-4 text-gray-400 hover:text-white">
+                <i class="fas fa-images text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Pose Toggle -->
+        <div class="mt-8 flex justify-center space-x-4">
+            <button id="frontPoseBtn" class="px-6 py-3 bg-purple-600 text-white rounded-xl font-semibold flex items-center">
+                <i class="fas fa-user mr-2"></i> Front Pose
+            </button>
+            <button id="sidePoseBtn" class="px-6 py-3 bg-gray-800 text-gray-300 rounded-xl font-semibold flex items-center hover:bg-gray-700">
+                <i class="fas fa-user mr-2" style="transform: scaleX(-1);"></i> Side Pose
+            </button>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="mt-8 bg-gray-800/50 rounded-2xl p-4 max-w-2xl mx-auto">
+            <div class="flex items-center text-amber-300 mb-2">
+                <i class="fas fa-info-circle mr-2"></i>
+                <span class="font-semibold">Quick Tip</span>
+            </div>
+            <p class="text-gray-300 text-sm" id="dynamicTip">
+                For the front pose: Keep arms slightly away from your body. The outline should match your shoulders and hips.
+            </p>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 bg-gray-950 border-t border-gray-800 p-4 flex justify-around">
+        <a href="client_list.html" class="text-gray-500 flex flex-col items-center">
+            <i class="fas fa-users text-xl"></i>
+            <span class="text-xs mt-1">Clients</span>
+        </a>
+        <a href="camera_capture.html" class="text-purple-400 flex flex-col items-center">
+            <i class="fas fa-camera text-xl"></i>
+            <span class="text-xs mt-1">Camera</span>
+        </a>
+        <a href="settings.html" class="text-gray-500 flex flex-col items-center">
+            <i class="fas fa-cog text-xl"></i>
+            <span class="text-xs mt-1">Settings</span>
+        </a>
+    </div>
+
+    <p class="pt-6 pb-24 text-center text-gray-500 text-sm">Week 1: Static Prototype | Screen 5 of 10</p>
+
+    <script>
+        // State
+        let currentPose = 'front'; // 'front' or 'side'
+        let frontPhoto = null;
+        let sidePhoto = null;
+
+        // DOM Elements
+        const videoElement = document.getElementById('videoElement');
+        const flashOverlay = document.getElementById('flashOverlay');
+        const captureButton = document.getElementById('captureButton');
+        const frontPoseBtn = document.getElementById('frontPoseBtn');
+        const sidePoseBtn = document.getElementById('sidePoseBtn');
+        const frontPoseSvg = document.getElementById('frontPose');
+        const sidePoseSvg = document.getElementById('sidePose');
+        const poseIndicator = document.getElementById('poseIndicator');
+        const instructionText = document.getElementById('instructionText');
+        const dynamicTip = document.getElementById('dynamicTip');
+        const captureProgress = document.getElementById('captureProgress');
+        const uploadButton = document.getElementById('uploadButton');
+
+        // Initialize Camera
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } 
+                });
+                videoElement.srcObject = stream;
+                console.log("Camera accessed successfully.");
+            } catch (error) {
+                console.error("Camera error:", error);
+                // Fallback: show placeholder and enable upload
+                videoElement.style.display = 'none';
+                document.getElementById('poseOverlay').innerHTML = `
+                    <div class="text-center text-white p-8">
+                        <i class="fas fa-camera-slash text-6xl mb-4 text-gray-500"></i>
+                        <h3 class="text-xl font-bold mb-2">Camera Blocked</h3>
+                        <p class="text-gray-400">Please allow camera access or upload photos instead.</p>
+                    </div>
+                `;
+                uploadButton.classList.remove('text-gray-400');
+                uploadButton.classList.add('text-amber-400');
+            }
+        }
+
+        // Switch Pose
+        function switchPose(pose) {
+            currentPose = pose;
+            
+            // Update buttons
+            if (pose === 'front') {
+                frontPoseBtn.classList.add('bg-purple-600', 'text-white');
+                frontPoseBtn.classList.remove('bg-gray-800', 'text-gray-300');
+                sidePoseBtn.classList.add('bg-gray-800', 'text-gray-300');
+                sidePoseBtn.classList.remove('bg-purple-600', 'text-white');
+                frontPoseSvg.style.display = 'block';
+                sidePoseSvg.style.display = 'none';
+                poseIndicator.textContent = 'Front Pose';
+                instructionText.innerHTML = `<i class="fas fa-arrows-alt-h mr-2"></i>Align your body with the outline`;
+                dynamicTip.textContent = 'For the front pose: Keep arms slightly away from your body. The outline should match your shoulders and hips.';
+                captureProgress.style.width = '50%';
+            } else {
+                sidePoseBtn.classList.add('bg-purple-600', 'text-white');
+                sidePoseBtn.classList.remove('bg-gray-800', 'text-gray-300');
+                frontPoseBtn.classList.add('bg-gray-800', 'text-gray-300');
+                frontPoseBtn.classList.remove('bg-purple-600', 'text-white');
+                frontPoseSvg.style.display = 'none';
+                sidePoseSvg.style.display = 'block';
+                poseIndicator.textContent = 'Side Pose';
+                instructionText.innerHTML = `<i class="fas fa-undo mr-2"></i>Turn 90°, hold a coin for scale`;
+                dynamicTip.textContent = 'For the side pose: Turn completely sideways. Hold a coin or card at waist level for accurate scaling.';
+                captureProgress.style.width = '100%';
+            }
+        }
+
+        // Capture Photo
+        function capturePhoto() {
+            // Flash effect
+            flashOverlay.classList.add('capture-flash');
+            setTimeout(() => flashOverlay.classList.remove('capture-flash'), 500);
+
+            // Simulate capture (in reality, we'd capture from video)
+            const canvas = document.createElement('canvas');
+            canvas.width = videoElement.videoWidth;
+            canvas.height = videoElement.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1); // Mirror for front camera
+            ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+            
+            const photoDataUrl = canvas.toDataURL('image/jpeg');
+            
+            // Store based on pose
+            if (currentPose === 'front') {
+                frontPhoto = photoDataUrl;
+                alert('Front pose captured! Now switch to Side Pose and capture again.');
+                switchPose('side');
+            } else {
+                sidePhoto = photoDataUrl;
+                alert('Both poses captured! Redirecting to review...');
+                // Simulate saving and redirect
+                setTimeout(() => {
+                    window.location.href = 'photo_review.html';
+                }, 800);
+            }
+        }
+
+        // Upload Simulated
+        uploadButton.addEventListener('click', () => {
+            alert('In the full app, this would open your photo gallery. For prototype, we\'ll simulate upload.');
+            // Simulate having both photos
+            frontPhoto = 'simulated_front';
+            sidePhoto = 'simulated_side';
+            setTimeout(() => {
+                window.location.href = 'photo_review.html';
+            }, 500);
+        });
+
+        // Event Listeners
+        captureButton.addEventListener('click', capturePhoto);
+        frontPoseBtn.addEventListener('click', () => switchPose('front'));
+        sidePoseBtn.addEventListener('click', () => switchPose('side'));
+
+        // Initialize
+        initCamera();
+        switchPose('front');
+    </script>
+</body>
+</html>

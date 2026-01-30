@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | Review Measurements</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .measurement-row {
+            transition: all 0.2s ease;
+        }
+        .measurement-row:hover {
+            background-color: #f8fafc;
+            transform: translateY(-1px);
+        }
+        .confidence-high { border-left: 4px solid #10B981; }
+        .confidence-medium { border-left: 4px solid #F59E0B; }
+        .confidence-low { border-left: 4px solid #EF4444; }
+        .edit-mode {
+            background-color: #f0f9ff;
+            border: 2px solid #0ea5e9 !important;
+        }
+        .highlight-change {
+            animation: highlight 1.5s ease;
+        }
+        @keyframes highlight {
+            0% { background-color: #fef3c7; }
+            100% { background-color: transparent; }
+        }
+        .unit-toggle {
+            transition: all 0.3s ease;
+        }
+        .unit-toggle.active {
+            background-color: #8B5CF6;
+            color: white;
+        }
+        .category-header {
+            background: linear-gradient(90deg, #f3f4f6, #e5e7eb);
+        }
+        .category-title {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+        .category-title:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 20px;
+            background-color: #8B5CF6;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-10 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <a href="processing.html" class="mr-4 text-gray-700 hover:text-purple-600">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">AI Measurements</h1>
+                    <p class="text-gray-500 text-sm">Review and edit before saving</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Unit Toggle -->
+                <div class="flex bg-gray-100 rounded-xl p-1">
+                    <button id="unitCm" class="unit-toggle active px-4 py-2 rounded-lg font-medium">cm</button>
+                    <button id="unitInch" class="unit-toggle px-4 py-2 rounded-lg font-medium">inches</button>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm font-semibold text-gray-700">Client: <span class="text-purple-600">Amina Bello</span></div>
+                    <div class="text-xs text-gray-500">For: Fitted Dress</div>
+                </div>
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold">
+                    AB
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Alert -->
+    <div class="mx-6 mt-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-5">
+        <div class="flex items-start">
+            <div class="mr-4 text-green-600">
+                <i class="fas fa-check-circle text-3xl"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold text-green-800 text-lg">AI Analysis Complete!</h4>
+                <p class="text-green-600"><strong>14 professional measurements</strong> extracted for a fitted dress. Review values—especially medium/low confidence.</p>
+            </div>
+            <div class="text-right">
+                <div class="text-2xl font-bold text-green-700">94.2%</div>
+                <div class="text-green-600 text-sm">Overall confidence</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confidence Legend -->
+    <div class="mx-6 mt-6 flex flex-wrap gap-4 items-center">
+        <div class="text-sm font-medium text-gray-700">Confidence:</div>
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+            <span class="text-sm text-gray-600">High (&gt;90%)</span>
+        </div>
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-yellow-500 rounded mr-2"></div>
+            <span class="text-sm text-gray-600">Medium (70-90%)</span>
+        </div>
+        <div class="flex items-center">
+            <div class="w-4 h-4 bg-red-500 rounded mr-2"></div>
+            <span class="text-sm text-gray-600">Low (&lt;70%)</span>
+        </div>
+        <div class="ml-auto flex items-center text-sm text-gray-600">
+            <i class="fas fa-tshirt mr-2"></i>
+            <span id="currentUnitDisplay">All values in centimeters</span>
+        </div>
+    </div>
+
+    <!-- Measurements Table -->
+    <div class="mx-6 mt-6 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <!-- Category: Circumference Measurements -->
+        <div class="category-header p-4 border-b border-gray-200">
+            <h3 class="category-title font-bold text-gray-800 text-lg">
+                <i class="fas fa-circle-notch mr-2 text-purple-600"></i>
+                Circumference Measurements
+            </h3>
+            <p class="text-gray-600 text-sm mt-1 ml-7">Most critical measurements for pattern basis</p>
+        </div>
+        
+        <div id="circumferenceContainer" class="divide-y divide-gray-100">
+            <!-- Circumference measurements will be populated here -->
+        </div>
+
+        <!-- Category: Width & Length Measurements -->
+        <div class="category-header p-4 border-y border-gray-200">
+            <h3 class="category-title font-bold text-gray-800 text-lg">
+                <i class="fas fa-ruler-combined mr-2 text-blue-600"></i>
+                Width & Length Measurements
+            </h3>
+            <p class="text-gray-600 text-sm mt-1 ml-7">Ensures vertical fit and correct positioning</p>
+        </div>
+        
+        <div id="lengthContainer" class="divide-y divide-gray-100">
+            <!-- Length measurements will be populated here -->
+        </div>
+
+        <!-- Add Custom Measurement -->
+        <div class="p-4 bg-blue-50 border-t border-blue-100">
+            <button id="addCustomBtn" class="w-full py-3 bg-white border-2 border-dashed border-blue-300 text-blue-700 rounded-xl hover:bg-blue-50 transition flex items-center justify-center">
+                <i class="fas fa-plus-circle mr-3"></i> Add Custom Measurement
+            </button>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mx-6 mt-8 mb-24 flex flex-col sm:flex-row gap-4">
+        <a href="photo_review.html" 
+           class="flex-1 py-4 px-6 border border-gray-300 text-gray-700 font-semibold rounded-xl text-center hover:bg-gray-50 transition flex items-center justify-center">
+            <i class="fas fa-redo mr-3"></i> Retake Photos
+        </a>
+        <button id="saveProfileBtn" 
+                class="flex-1 py-4 px-6 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-semibold rounded-xl hover:shadow-xl transition shadow flex items-center justify-center text-lg font-bold">
+            <i class="fas fa-save mr-3"></i> Save to Client Profile
+            <span id="editCount" class="ml-3 bg-white/30 px-3 py-1 rounded-full text-sm">0 edits</span>
+        </button>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-6">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="p-6 border-b border-gray-200">
+                <h3 class="text-xl font-bold text-gray-900" id="modalTitle">Edit Measurement</h3>
+                <p class="text-gray-500 text-sm" id="modalDescription">Adjust the value as needed</p>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-3">New Value (<span id="modalUnit">cm</span>)</label>
+                    <div class="flex items-center">
+                        <input type="number" step="0.1" id="modalInput" 
+                               class="flex-1 p-4 border border-gray-300 rounded-xl text-2xl font-bold text-center focus:ring-3 focus:ring-purple-500/30 focus:border-purple-500 outline-none">
+                        <span class="ml-4 text-gray-500 text-lg" id="modalUnitLabel">cm</span>
+                    </div>
+                    <div class="mt-3 text-sm text-gray-500">
+                        Original: <span id="originalValue" class="font-semibold">0.0</span> <span id="originalUnit">cm</span>
+                        • Difference: <span id="differenceValue" class="font-semibold">0.0</span> <span id="differenceUnit">cm</span>
+                    </div>
+                </div>
+                <div class="flex gap-4">
+                    <button id="modalCancel" class="flex-1 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button id="modalSave" class="flex-1 py-3 bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl hover:shadow">
+                        Save Change
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex justify-around">
+        <a href="client_list.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-users text-xl"></i>
+            <span class="text-xs mt-1">Clients</span>
+        </a>
+        <a href="camera_capture.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-camera text-xl"></i>
+            <span class="text-xs mt-1">Camera</span>
+        </a>
+        <a href="measurement_review.html" class="text-purple-600 flex flex-col items-center">
+            <i class="fas fa-ruler-combined text-xl"></i>
+            <span class="text-xs mt-1">Measure</span>
+        </a>
+    </div>
+
+    <p class="mt-12 pb-20 text-center text-gray-400 text-sm">Week 1: Static Prototype | Screen 8 of 10</p>
+
+    <script>
+        // ================= PROFESSIONAL MEASUREMENTS DATA =================
+        // Based on your expert list for a fitted dress
+        const measurementsData = {
+            circumference: [
+                { 
+                    name: "Bust", 
+                    key: "bust", 
+                    value: 92.4, 
+                    confidence: 96, 
+                    desc: "Around fullest part of bust, tape level and straight across back",
+                    critical: true
+                },
+                { 
+                    name: "Underbust", 
+                    key: "underbust", 
+                    value: 78.2, 
+                    confidence: 88, 
+                    desc: "Around torso directly under the bust line"
+                },
+                { 
+                    name: "Waist", 
+                    key: "waist", 
+                    value: 76.8, 
+                    confidence: 94, 
+                    desc: "Natural waistline (narrowest part, typically above belly button)",
+                    critical: true
+                },
+                { 
+                    name: "Hips", 
+                    key: "hips", 
+                    value: 98.5, 
+                    confidence: 82, 
+                    desc: "Around fullest part of hips and buttocks (7-9 inches below waist)",
+                    critical: true
+                },
+                { 
+                    name: "Armhole (Armscye)", 
+                    key: "armhole", 
+                    value: 42.7, 
+                    confidence: 72, 
+                    desc: "Around shoulder and under armpit for comfortable movement"
+                },
+                { 
+                    name: "Bicep", 
+                    key: "bicep", 
+                    value: 28.4, 
+                    confidence: 75, 
+                    desc: "Around fullest part of the upper arm"
+                },
+                { 
+                    name: "Neck", 
+                    key: "neck", 
+                    value: 36.5, 
+                    confidence: 89, 
+                    desc: "Around base of neck where a collar would sit"
+                }
+            ],
+            length: [
+                { 
+                    name: "Shoulder Width", 
+                    key: "shoulder_width", 
+                    value: 42.3, 
+                    confidence: 91, 
+                    desc: "Across back, from tip of one shoulder bone to the other"
+                },
+                { 
+                    name: "Bust Point to Bust Point", 
+                    key: "bust_span", 
+                    value: 18.5, 
+                    confidence: 68, 
+                    desc: "Distance between the two fullest points of bust",
+                    critical: true
+                },
+                { 
+                    name: "Shoulder to Bust Point", 
+                    key: "shoulder_to_bust", 
+                    value: 25.7, 
+                    confidence: 71, 
+                    desc: "From highest point of shoulder to fullest part of bust"
+                },
+                { 
+                    name: "Front Waist Length", 
+                    key: "front_waist_length", 
+                    value: 42.5, 
+                    confidence: 77, 
+                    desc: "From shoulder over bust to natural waistline"
+                },
+                { 
+                    name: "Back Waist Length", 
+                    key: "back_waist_length", 
+                    value: 44.2, 
+                    confidence: 76, 
+                    desc: "From prominent bone at base of back neck to natural waistline"
+                },
+                { 
+                    name: "Sleeve Length", 
+                    key: "sleeve_length", 
+                    value: 58.7, 
+                    confidence: 85, 
+                    desc: "From shoulder point to wrist (arm slightly bent)"
+                },
+                { 
+                    name: "Dress Length", 
+                    key: "dress_length", 
+                    value: 102.0, 
+                    confidence: 79, 
+                    desc: "From shoulder to desired hemline (e.g., knee, ankle)"
+                }
+            ]
+        };
+        // ================================================================
+
+        // State
+        let currentUnit = 'cm';
+        let editCount = 0;
+        let currentEditingRow = null;
+        let currentMeasurementKey = null;
+        let originalValue = null;
+
+        // DOM Elements
+        const editCountElement = document.getElementById('editCount');
+        const editModal = document.getElementById('editModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalInput = document.getElementById('modalInput');
+        const modalUnit = document.getElementById('modalUnit');
+        const modalUnitLabel = document.getElementById('modalUnitLabel');
+        const originalValueElement = document.getElementById('originalValue');
+        const originalUnitElement = document.getElementById('originalUnit');
+        const differenceValueElement = document.getElementById('differenceValue');
+        const differenceUnitElement = document.getElementById('differenceUnit');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const addCustomBtn = document.getElementById('addCustomBtn');
+        const unitCmBtn = document.getElementById('unitCm');
+        const unitInchBtn = document.getElementById('unitInch');
+        const currentUnitDisplay = document.getElementById('currentUnitDisplay');
+        const circumferenceContainer = document.getElementById('circumferenceContainer');
+        const lengthContainer = document.getElementById('lengthContainer');
+
+        // Unit conversion
+        function cmToInch(cm) { return cm / 2.54; }
+        function inchToCm(inch) { return inch * 2.54; }
+
+        // Format value based on current unit
+        function getDisplayValue(value) {
+            return currentUnit === 'cm' ? value.toFixed(1) : cmToInch(value).toFixed(2);
+        }
+
+        // Render measurement row
+        function renderMeasurementRow(measurement, category) {
+            const confidenceClass = measurement.confidence >= 90 ? 'confidence-high' : 
+                                  measurement.confidence >= 70 ? 'confidence-medium' : 'confidence-low';
+            
+            const confidenceColor = measurement.confidence >= 90 ? 'green' : 
+                                  measurement.confidence >= 70 ? 'yellow' : 'red';
+            
+            const confidenceText = measurement.confidence >= 90 ? 'High' : 
+                                 measurement.confidence >= 70 ? 'Medium' : 'Low';
+
+            const criticalBadge = measurement.critical ? 
+                `<span class="ml-2 px-2 py-0.5 bg-red-100 text-red-800 text-xs rounded-full">Critical</span>` : '';
+
+            const row = document.createElement('div');
+            row.className = `measurement-row ${confidenceClass} grid grid-cols-12 gap-4 p-4 items-center`;
+            row.innerHTML = `
+                <div class="col-span-5">
+                    <div class="font-medium text-gray-900 flex items-center">
+                        ${measurement.name}
+                        ${criticalBadge}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">${measurement.desc}</div>
+                </div>
+                <div class="col-span-3">
+                    <div class="text-xl font-bold text-gray-900" data-cm-value="${measurement.value}">
+                        ${getDisplayValue(measurement.value)}
+                    </div>
+                    <div class="text-xs text-gray-500">${currentUnit}</div>
+                </div>
+                <div class="col-span-2">
+                    <span class="px-3 py-1 bg-${confidenceColor}-100 text-${confidenceColor}-800 rounded-full text-xs font-semibold">
+                        ${confidenceText} (${measurement.confidence}%)
+                    </span>
+                </div>
+                <div class="col-span-2">
+                    <button class="edit-btn w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition"
+                            data-key="${measurement.key}" 
+                            data-category="${category}"
+                            data-original="${measurement.value}">
+                        <i class="fas fa-edit mr-1"></i> Edit
+                    </button>
+                </div>
+            `;
+            
+            return row;
+        }
+
+        // Render all measurements
+        function renderAllMeasurements() {
+            // Clear containers
+            circumferenceContainer.innerHTML = '';
+            lengthContainer.innerHTML = '';
+            
+            // Render circumference measurements
+            measurementsData.circumference.forEach(measurement => {
+                circumferenceContainer.appendChild(renderMeasurementRow(measurement, 'circumference'));
+            });
+            
+            // Render length measurements
+            measurementsData.length.forEach(measurement => {
+                lengthContainer.appendChild(renderMeasurementRow(measurement, 'length'));
+            });
+            
+            // Re-attach event listeners
+            attachEditListeners();
+        }
+
+        // Attach edit listeners to all edit buttons
+        function attachEditListeners() {
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentMeasurementKey = this.getAttribute('data-key');
+                    const category = this.getAttribute('data-category');
+                    originalValue = parseFloat(this.getAttribute('data-original'));
+                    currentEditingRow = this.closest('.measurement-row');
+                    
+                    // Find measurement data
+                    const measurement = measurementsData[category].find(m => m.key === currentMeasurementKey);
+                    
+                    // Set modal content
+                    modalTitle.textContent = `Edit ${measurement.name}`;
+                    modalDescription.textContent = measurement.desc;
+                    
+                    // Set input value in current unit
+                    const displayValue = currentUnit === 'cm' ? originalValue : cmToInch(originalValue);
+                    modalInput.value = displayValue.toFixed(currentUnit === 'cm' ? 1 : 2);
+                    
+                    // Set units
+                    modalUnit.textContent = currentUnit;
+                    modalUnitLabel.textContent = currentUnit;
+                    originalUnitElement.textContent = currentUnit;
+                    differenceUnitElement.textContent = currentUnit;
+                    
+                    originalValueElement.textContent = displayValue.toFixed(currentUnit === 'cm' ? 1 : 2);
+                    updateDifference();
+                    
+                    // Show modal
+                    editModal.classList.remove('hidden');
+                    editModal.classList.add('flex');
+                    modalInput.focus();
+                    modalInput.select();
+                });
+            });
+        }
+
+        // Update difference display
+        function updateDifference() {
+            const newValue = parseFloat(modalInput.value) || 0;
+            const originalDisplayValue = currentUnit === 'cm' ? originalValue : cmToInch(originalValue);
+            const difference = (newValue - originalDisplayValue).toFixed(currentUnit === 'cm' ? 1 : 2);
+            
+            differenceValueElement.textContent = difference > 0 ? `+${difference}` : difference;
+            
+            if (Math.abs(difference) < 0.1) {
+                differenceValueElement.className = 'font-semibold text-gray-500';
+            } else if (difference > 0) {
+                differenceValueElement.className = 'font-semibold text-green-600';
+            } else {
+                differenceValueElement.className = 'font-semibold text-red-600';
+            }
+        }
+
+        // Unit toggle
+        function setUnit(unit) {
+            currentUnit = unit;
+            currentUnitDisplay.textContent = `All values in ${unit === 'cm' ? 'centimeters' : 'inches'}`;
+            
+            // Update toggle buttons
+            if (unit === 'cm') {
+                unitCmBtn.classList.add('active');
+                unitInchBtn.classList.remove('active');
+            } else {
+                unitCmBtn.classList.remove('active');
+                unitInchBtn.classList.add('active');
+            }
+            
+            // Re-render measurements
+            renderAllMeasurements();
+        }
+
+        // Modal event listeners
+        modalInput.addEventListener('input', updateDifference);
+        
+        document.getElementById('modalCancel').addEventListener('click', () => {
+            editModal.classList.remove('flex');
+            editModal.classList.add('hidden');
+        });
+
+        document.getElementById('modalSave').addEventListener('click', () => {
+            const newDisplayValue = parseFloat(modalInput.value);
+            if (isNaN(newDisplayValue)) {
+                alert('Please enter a valid number');
+                return;
+            }
+
+            // Convert back to cm for storage
+            const newCmValue = currentUnit === 'cm' ? newDisplayValue : inchToCm(newDisplayValue);
+            
+            // Find and update the data
+            let measurementUpdated = false;
+            let categoryUpdated = null;
+            let oldValue = null;
+            
+            // Search in circumference measurements
+            for (let i = 0; i < measurementsData.circumference.length; i++) {
+                if (measurementsData.circumference[i].key === currentMeasurementKey) {
+                    oldValue = measurementsData.circumference[i].value;
+                    measurementsData.circumference[i].value = newCmValue;
+                    measurementUpdated = true;
+                    categoryUpdated = 'circumference';
+                    break;
+                }
+            }
+            
+            // Search in length measurements if not found
+            if (!measurementUpdated) {
+                for (let i = 0; i < measurementsData.length.length; i++) {
+                    if (measurementsData.length[i].key === currentMeasurementKey) {
+                        oldValue = measurementsData.length[i].value;
+                        measurementsData.length[i].value = newCmValue;
+                        measurementUpdated = true;
+                        categoryUpdated = 'length';
+                        break;
+                    }
+                }
+            }
+            
+            if (measurementUpdated) {
+                // Update the row display
+                const valueElement = currentEditingRow.querySelector('.text-xl');
+                valueElement.textContent = getDisplayValue(newCmValue);
+                valueElement.setAttribute('data-cm-value', newCmValue);
+                
+                // Update the edit button's original value
+                const editBtn = currentEditingRow.querySelector('.edit-btn');
+                editBtn.setAttribute('data-original', newCmValue);
+                
+                // Highlight change
+                valueElement.classList.add('highlight-change');
+                setTimeout(() => valueElement.classList.remove('highlight-change'), 1500);
+                
+                // Update edit count if value changed
+                if (Math.abs(newCmValue - oldValue) > 0.1) {
+                    editCount++;
+                    editCountElement.textContent = `${editCount} edit${editCount !== 1 ? 's' : ''}`;
+                    
+                    // Change button style
+                    editBtn.innerHTML = '<i class="fas fa-check mr-1"></i> Edited';
+                    editBtn.classList.remove('bg-gray-100', 'text-gray-700');
+                    editBtn.classList.add('bg-green-100', 'text-green-700', 'hover:bg-green-200');
+                }
+            }
+            
+            // Close modal
+            editModal.classList.remove('flex');
+            editModal.classList.add('hidden');
+        });
+
+        // Save profile
+        saveProfileBtn.addEventListener('click', () => {
+            const message = editCount > 0 ? 
+                `Save profile with ${editCount} manual edit${editCount !== 1 ? 's' : ''}?` :
+                'Save AI-generated measurements as-is?';
+            
+            if (confirm(message)) {
+                // In real app: Save to database
+                // For prototype: Redirect to client profile
+                window.location.href = 'client_profile.html';
+            }
+        });
+
+        // Add custom measurement
+        addCustomBtn.addEventListener('click', () => {
+            const category = prompt('Add to which category? (Enter "circumference" or "length"):');
+            if (!category || !['circumference', 'length'].includes(category.toLowerCase())) {
+                alert('Please enter either "circumference" or "length"');
+                return;
+            }
+            
+            const customName = prompt('Enter custom measurement name (e.g., "Neck to Waist"):');
+            if (!customName) return;
+            
+            const customValue = prompt(`Enter value for "${customName}" (in ${currentUnit}):`);
+            if (!customValue || isNaN(customValue)) {
+                alert('Please enter a valid number');
+                return;
+            }
+
+            const cmValue = currentUnit === 'cm' ? parseFloat(customValue) : inchToCm(parseFloat(customValue));
+            const newKey = 'custom_' + Date.now();
+            
+            // Add to data
+            measurementsData[category].push({
+                name: customName,
+                key: newKey,
+                value: cmValue,
+                confidence: 100,
+                desc: 'Custom measurement added by tailor'
+            });
+            
+            // Re-render
+            renderAllMeasurements();
+            
+            editCount++;
+            editCountElement.textContent = `${editCount} edit${editCount !== 1 ? 's' : ''}`;
+            alert(`"${customName}" added to ${category} measurements!`);
+        });
+
+        // Unit toggle events
+        unitCmBtn.addEventListener('click', () => setUnit('cm'));
+        unitInchBtn.addEventListener('click', () => setUnit('inch'));
+
+        // Close modal on outside click
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.classList.remove('flex');
+                editModal.classList.add('hidden');
+            }
+        });
+
+        // Initialize
+        setUnit('cm');
+        renderAllMeasurements();
+    </script>
+</body>
+</html>

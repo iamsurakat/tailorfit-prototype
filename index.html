@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | Onboard</title>
+    <!-- This line imports Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- This adds a nice icon library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-6">
+    <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+        <!-- Logo / App Name -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-purple-700"><i class="fas fa-vest mr-3"></i>TailorFit</h1>
+            <p class="text-gray-500 mt-2">AI-Powered Measurements for Tailors</p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="space-y-6">
+            <div>
+                <label class="block text-gray-700 mb-2">Email</label>
+                <input type="email" placeholder="your@email.com" 
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+            </div>
+            <div>
+                <label class="block text-gray-700 mb-2">Password</label>
+                <input type="password" placeholder="••••••••" 
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+            </div>
+            <button onclick="window.location.href='client_list.html'" 
+                    class="w-full bg-purple-600 text-white font-bold py-3 rounded-lg hover:bg-purple-700 transition duration-300">
+                <i class="fas fa-sign-in-alt mr-2"></i>Sign In / Register
+            </button>
+        </div>
+
+        <p class="text-center text-gray-500 text-sm mt-8">
+            By continuing, you agree to our <a href="#" class="text-purple-600">Terms</a> and <a href="#" class="text-purple-600">Privacy Policy</a>.
+        </p>
+    </div>
+
+    <p class="mt-8 text-gray-400 text-sm">Week 1: Static Prototype | Screen 1 of 10</p>
+</body>
+</html>

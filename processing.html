@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | AI Processing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #8B5CF6, transparent);
+            animation: scan 2s infinite linear;
+            box-shadow: 0 0 10px #8B5CF6;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .pulse-dot {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .progress-ring {
+            animation: progress-ring 2s ease-out forwards;
+        }
+        @keyframes progress-ring {
+            from { stroke-dashoffset: 283; }
+            to { stroke-dashoffset: 70; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 to-purple-950 text-white min-h-screen overflow-hidden">
+    <!-- Animated Background Elements -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-900/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-900/10 rounded-full blur-3xl"></div>
+        <!-- Scanning Lines -->
+        <div class="scan-line"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 p-6 max-w-2xl mx-auto flex flex-col items-center justify-center min-h-screen">
+        <!-- Animated Logo -->
+        <div class="mb-12 floating">
+            <div class="relative">
+                <div class="w-32 h-32 rounded-full bg-gradient-to-br from-purple-600/30 to-blue-600/30 border border-purple-500/30 flex items-center justify-center">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center shadow-2xl">
+                        <i class="fas fa-ruler-combined text-4xl"></i>
+                    </div>
+                </div>
+                <!-- Orbiting dots -->
+                <div class="absolute -top-2 -left-2 w-6 h-6 bg-green-400 rounded-full pulse-dot"></div>
+                <div class="absolute -top-2 -right-2 w-6 h-6 bg-blue-400 rounded-full pulse-dot" style="animation-delay: 0.5s;"></div>
+                <div class="absolute -bottom-2 -left-2 w-6 h-6 bg-amber-400 rounded-full pulse-dot" style="animation-delay: 1s;"></div>
+                <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-pink-400 rounded-full pulse-dot" style="animation-delay: 1.5s;"></div>
+            </div>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="mb-10 relative">
+            <svg class="w-32 h-32 transform -rotate-90">
+                <!-- Background circle -->
+                <circle cx="64" cy="64" r="60" stroke="#4B5563" stroke-width="8" fill="none"/>
+                <!-- Progress circle -->
+                <circle id="progressCircle" cx="64" cy="64" r="60" stroke="#8B5CF6" stroke-width="8" 
+                        fill="none" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="283"
+                        class="progress-ring"/>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+                <span id="progressPercent" class="text-3xl font-bold">75%</span>
+            </div>
+        </div>
+
+        <!-- Main Message -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6">
+                <span class="bg-gradient-to-r from-purple-300 to-blue-300 bg-clip-text text-transparent">
+                    AI Tailor at Work
+                </span>
+            </h1>
+            <p class="text-xl text-gray-300 max-w-xl" id="statusMessage">
+                Analyzing body contours and calculating precise measurements...
+            </p>
+        </div>
+
+        <!-- Process Steps -->
+        <div class="w-full max-w-lg mb-16">
+            <!-- Step 1 -->
+            <div class="flex items-center mb-8 opacity-100">
+                <div class="mr-4">
+                    <div class="w-12 h-12 rounded-xl bg-green-500/20 border border-green-500/30 flex items-center justify-center">
+                        <i class="fas fa-check text-green-400 text-xl"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg">Photos Uploaded</h3>
+                    <p class="text-gray-400">Front & side poses verified for quality</p>
+                </div>
+                <div class="text-green-400">
+                    <i class="fas fa-check-circle text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex items-center mb-8 opacity-100">
+                <div class="mr-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
+                        <i class="fas fa-brain text-blue-400 text-xl"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg">Body Landmarks Detected</h3>
+                    <p class="text-gray-400">Identifying shoulders, waist, hips, and joints</p>
+                </div>
+                <div class="text-blue-400">
+                    <i class="fas fa-sync-alt fa-spin text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex items-center mb-8 opacity-80">
+                <div class="mr-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                        <i class="fas fa-calculator text-purple-400 text-xl"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg">Calculating Measurements</h3>
+                    <p id="currentMeasurement">Measuring bust circumference...</p>
+                </div>
+                <div class="text-purple-400">
+                    <div class="w-6 h-6 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="flex items-center opacity-60">
+                <div class="mr-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center">
+                        <i class="fas fa-clipboard-check text-amber-400 text-xl"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-lg">Generating Report</h3>
+                    <p class="text-gray-400">Compiling results with confidence scores</p>
+                </div>
+                <div class="text-amber-400">
+                    <i class="far fa-clock text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fun Stats -->
+        <div class="grid grid-cols-3 gap-6 mb-12 w-full max-w-lg">
+            <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10">
+                <div class="text-2xl font-bold text-green-400">14</div>
+                <div class="text-gray-400 text-sm">Measurements</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10">
+                <div class="text-2xl font-bold text-blue-400">248</div>
+                <div class="text-gray-400 text-sm">Data Points</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10">
+                <div class="text-2xl font-bold text-purple-400">95.7%</div>
+                <div class="text-gray-400 text-sm">Accuracy</div>
+            </div>
+        </div>
+
+        <!-- Status Footer -->
+        <div class="text-center text-gray-400">
+            <p class="mb-2">
+                <i class="fas fa-shield-alt mr-2"></i>
+                <span id="privacyNote">Photos are processed locally and never stored on our servers</span>
+            </p>
+            <p class="text-sm">This usually takes 15-30 seconds. Please don't close this window.</p>
+        </div>
+    </div>
+
+    <!-- Hidden redirect trigger -->
+    <div id="redirectTrigger" class="hidden"></div>
+
+    <p class="relative z-10 pb-8 text-center text-gray-500 text-sm">Week 1: Static Prototype | Screen 7 of 10</p>
+
+    <script>
+        // Simulate AI processing steps
+        const measurements = [
+            "Detecting body landmarks...",
+            "Scaling using coin reference...",
+            "Calculating bust circumference...",
+            "Calculating waist circumference...",
+            "Calculating hip circumference...",
+            "Measuring shoulder width...",
+            "Calculating arm length...",
+            "Measuring inseam length...",
+            "Calculating back width...",
+            "Estimating neck circumference...",
+            "Verifying proportions...",
+            "Applying statistical correction...",
+            "Calculating confidence scores...",
+            "Generating final report..."
+        ];
+
+        let currentStep = 0;
+        const statusMessage = document.getElementById('statusMessage');
+        const currentMeasurement = document.getElementById('currentMeasurement');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressCircle = document.getElementById('progressCircle');
+        const privacyNote = document.getElementById('privacyNote');
+
+        // Simulate progress
+        const interval = setInterval(() => {
+            currentStep++;
+            const percent = Math.min(75 + currentStep * 2, 99);
+            
+            // Update progress circle
+            const offset = 377 - (377 * percent) / 100;
+            progressCircle.style.strokeDashoffset = offset;
+            progressPercent.textContent = percent + '%';
+            
+            // Update messages
+            if (currentStep < measurements.length) {
+                currentMeasurement.textContent = measurements[currentStep];
+                statusMessage.textContent = "Processing " + currentStep + " of " + measurements.length + " steps...";
+            }
+            
+            // Change privacy note halfway
+            if (currentStep === 8) {
+                privacyNote.innerHTML = '<i class="fas fa-bolt mr-2"></i>AI is optimizing for African body proportions';
+            }
+            
+            // Complete and redirect
+            if (currentStep >= 14) {
+                clearInterval(interval);
+                progressPercent.textContent = '100%';
+                progressCircle.style.strokeDashoffset = '0';
+                progressCircle.style.stroke = '#10B981'; // Change to green
+                statusMessage.textContent = "✓ Measurements complete! Redirecting...";
+                currentMeasurement.textContent = "All 14 measurements calculated successfully";
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    window.location.href = 'measurement_review.html';
+                }, 1500);
+            }
+        }, 800);
+
+        // If user tries to leave, show warning (optional)
+        window.onbeforeunload = function() {
+            if (currentStep < 14) {
+                return "AI processing is still in progress. Are you sure you want to leave?";
+            }
+        };
+    </script>
+</body>
+</html>

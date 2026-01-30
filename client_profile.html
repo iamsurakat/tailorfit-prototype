@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TailorFit | Client Profile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .measurement-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+        .measurement-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .measurement-card.critical {
+            border-left-color: #EF4444;
+            background: linear-gradient(90deg, #FEF2F2, #FFFFFF);
+        }
+        .measurement-card.high-confidence {
+            border-left-color: #10B981;
+        }
+        .measurement-card.medium-confidence {
+            border-left-color: #F59E0B;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .tab-button.active {
+            color: #8B5CF6;
+            font-weight: 600;
+        }
+        .tab-button.active:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #8B5CF6;
+            border-radius: 3px;
+        }
+        .history-item {
+            border-left: 3px solid #8B5CF6;
+            padding-left: 1rem;
+            margin-left: 0.5rem;
+        }
+        .history-item:before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background-color: #8B5CF6;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        .qr-code {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-10 shadow-sm">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <a href="client_list.html" class="mr-4 text-gray-700 hover:text-purple-600">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Client Profile</h1>
+                    <p class="text-gray-500 text-sm">Complete measurement record</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="shareMenu" class="p-2 text-gray-600 hover:text-purple-600 relative">
+                    <i class="fas fa-share-alt text-xl"></i>
+                </button>
+                <button id="moreMenu" class="p-2 text-gray-600 hover:text-purple-600">
+                    <i class="fas fa-ellipsis-v text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Info Card -->
+    <div class="mx-6 mt-6">
+        <div class="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl shadow-xl text-white overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center mr-4">
+                            <span class="text-2xl font-bold">AB</span>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold">Amina Bello</h2>
+                            <div class="flex items-center mt-1">
+                                <i class="fas fa-phone-alt mr-2 opacity-80"></i>
+                                <span>+234 801 234 5678</span>
+                                <span class="mx-3 opacity-50">•</span>
+                                <i class="fas fa-venus mr-2 opacity-80"></i>
+                                <span>Female</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-sm opacity-80">Last Updated</div>
+                        <div class="text-xl font-bold">Today</div>
+                        <div class="text-sm opacity-80">12:45 PM</div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-4 mt-6">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                        <div class="text-2xl font-bold">14</div>
+                        <div class="text-sm opacity-90">Measurements</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                        <div class="text-2xl font-bold">2</div>
+                        <div class="text-sm opacity-90">Orders</div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center">
+                        <div class="text-2xl font-bold">94%</div>
+                        <div class="text-sm opacity-90">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="mx-6 mt-6">
+        <div class="flex border-b border-gray-200">
+            <button class="tab-button active flex-1 py-3 text-center" data-tab="measurements">
+                <i class="fas fa-ruler-combined mr-2"></i>Measurements
+            </button>
+            <button class="tab-button flex-1 py-3 text-center" data-tab="history">
+                <i class="fas fa-history mr-2"></i>History
+            </button>
+            <button class="tab-button flex-1 py-3 text-center" data-tab="photos">
+                <i class="fas fa-images mr-2"></i>Photos
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab Content: Measurements (Default) -->
+    <div id="measurementsTab" class="tab-content active">
+        <!-- Measurement Cards Grid -->
+        <div class="mx-6 mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Bust Card (Critical) -->
+            <div class="measurement-card critical bg-white rounded-xl p-4 shadow border border-gray-100">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 class="font-bold text-gray-900">Bust</h3>
+                        <div class="flex items-center mt-1">
+                            <span class="text-sm text-gray-500">Circumference</span>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <span class="px-2 py-0.5 bg-red-100 text-red-800 text-xs rounded-full">Critical</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-900">92.4</div>
+                        <div class="text-sm text-gray-500">cm</div>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">96% confidence</span>
+                    </div>
+                    <div class="text-xs text-gray-500">Taken: Today</div>
+                </div>
+            </div>
+
+            <!-- Waist Card (Critical) -->
+            <div class="measurement-card critical bg-white rounded-xl p-4 shadow border border-gray-100">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 class="font-bold text-gray-900">Waist</h3>
+                        <div class="flex items-center mt-1">
+                            <span class="text-sm text-gray-500">Natural waistline</span>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <span class="px-2 py-0.5 bg-red-100 text-red-800 text-xs rounded-full">Critical</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-900">76.8</div>
+                        <div class="text-sm text-gray-500">cm</div>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">94% confidence</span>
+                    </div>
+                    <div class="text-xs text-gray-500">Taken: Today</div>
+                </div>
+            </div>
+
+            <!-- Hips Card (Critical) -->
+            <div class="measurement-card critical bg-white rounded-xl p-4 shadow border border-gray-100">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 class="font-bold text-gray-900">Hips</h3>
+                        <div class="flex items-center mt-1">
+                            <span class="text-sm text-gray-500">Fullest part</span>
+                            <span class="mx-2 text-gray-300">•</span>
+                            <span class="px-2 py-0.5 bg-red-100 text-red-800 text-xs rounded-full">Critical</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-900">98.5</div>
+                        <div class="text-sm text-gray-500">cm</div>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-yellow-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">82% confidence</span>
+                    </div>
+                    <div class="text-xs text-gray-500">Taken: Today</div>
+                </div>
+            </div>
+
+            <!-- Shoulder Width Card -->
+            <div class="measurement-card high-confidence bg-white rounded-xl p-4 shadow border border-gray-100">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <h3 class="font-bold text-gray-900">Shoulder Width</h3>
+                        <div class="flex items-center mt-1">
+                            <span class="text-sm text-gray-500">Across back</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-2xl font-bold text-gray-900">42.3</div>
+                        <div class="text-sm text-gray-500">cm</div>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        <span class="text-sm text-gray-600">91% confidence</span>
+                    </div>
+                    <div class="text-xs text-gray-500">Taken: Today</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View All Button -->
+        <div class="mx-6 mt-6">
+            <a href="measurement_review.html" class="block w-full py-3 border-2 border-dashed border-gray-300 text-gray-700 rounded-xl text-center hover:bg-gray-50 transition">
+                <i class="fas fa-list-ol mr-2"></i> View All 14 Measurements
+            </a>
+        </div>
+    </div>
+
+    <!-- Tab Content: History (Hidden) -->
+    <div id="historyTab" class="tab-content hidden">
+        <div class="mx-6 mt-6">
+            <!-- Timeline -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-900 text-lg mb-6">Measurement History</h3>
+                
+                <div class="space-y-8 relative">
+                    <!-- Timeline line -->
+                    <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                    
+                    <!-- Today -->
+                    <div class="history-item relative pl-10">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-900">Today</h4>
+                                <p class="text-gray-600 text-sm">AI Measurement Extraction</p>
+                                <p class="text-gray-500 text-xs mt-1">14 measurements • 94% confidence</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-semibold text-purple-600">12:45 PM</div>
+                                <div class="text-xs text-gray-500">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 3 Months Ago -->
+                    <div class="history-item relative pl-10">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-900">3 Months Ago</h4>
+                                <p class="text-gray-600 text-sm">Manual Measurement</p>
+                                <p class="text-gray-500 text-xs mt-1">For: Ankara gown • Tailor: You</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-semibold text-gray-700">Oct 15, 2023</div>
+                                <div class="text-xs text-gray-500">12 measurements</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 bg-blue-50 rounded-lg p-3">
+                            <div class="text-sm text-blue-800">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Bust increased by 1.2cm, Waist decreased by 0.8cm
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 6 Months Ago -->
+                    <div class="history-item relative pl-10">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="font-bold text-gray-900">6 Months Ago</h4>
+                                <p class="text-gray-600 text-sm">First Measurement</p>
+                                <p class="text-gray-500 text-xs mt-1">For: Office dress • Tailor: You</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-semibold text-gray-700">Jul 22, 2023</div>
+                                <div class="text-xs text-gray-500">10 measurements</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Stats -->
+                <div class="mt-8 grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="text-sm text-gray-500">Total Measurements</div>
+                        <div class="text-2xl font-bold text-gray-900">40</div>
+                        <div class="text-xs text-gray-500">Across 3 sessions</div>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <div class="text-sm text-gray-500">Body Changes</div>
+                        <div class="text-2xl font-bold text-gray-900">+1.2cm</div>
+                        <div class="text-xs text-gray-500">Bust increase in 6 months</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Content: Photos (Hidden) -->
+    <div id="photosTab" class="tab-content hidden">
+        <div class="mx-6 mt-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                <h3 class="font-bold text-gray-900 text-lg mb-6">Reference Photos</h3>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Front Pose -->
+                    <div class="border-2 border-gray-200 rounded-xl overflow-hidden">
+                        <div class="bg-gradient-to-br from-purple-50 to-blue-50 h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl text-gray-400 mb-3">👤</div>
+                                <div class="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1 inline-block">
+                                    <p class="font-semibold text-gray-700">Front Pose</p>
+                                    <p class="text-gray-500 text-xs">Today, 12:45 PM</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gray-50">
+                            <div class="text-xs text-gray-600">
+                                <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                Used for AI measurement
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Side Pose -->
+                    <div class="border-2 border-gray-200 rounded-xl overflow-hidden">
+                        <div class="bg-gradient-to-br from-blue-50 to-gray-50 h-48 flex items-center justify-center">
+                            <div class="text-center">
+                                <div class="text-5xl text-gray-400 mb-3" style="transform: scaleX(-1);">👤</div>
+                                <div class="bg-white/80 backdrop-blur-sm rounded-lg px-3 py-1 inline-block">
+                                    <p class="font-semibold text-gray-700">Side Pose</p>
+                                    <p class="text-gray-500 text-xs">Today, 12:45 PM</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-gray-50">
+                            <div class="text-xs text-gray-600">
+                                <i class="fas fa-check-circle text-green-500 mr-1"></i>
+                                Scale object detected
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Photo Info -->
+                <div class="mt-6 bg-gray-50 rounded-xl p-4">
+                    <h4 class="font-semibold text-gray-900 mb-2">Photo Privacy</h4>
+                    <p class="text-gray-600 text-sm">
+                        <i class="fas fa-shield-alt text-purple-500 mr-2"></i>
+                        Photos are stored securely for measurement reference only. 
+                        They are automatically deleted after 12 months unless retained for ongoing orders.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="mx-6 mt-6 mb-32">
+        <!-- Export Card -->
+        <div class="bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200 rounded-2xl p-5 mb-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-emerald-900 text-lg">Export Measurements</h3>
+                    <p class="text-emerald-700 text-sm">Share with your team or client</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button class="p-3 bg-white text-emerald-700 rounded-xl border border-emerald-300 hover:bg-emerald-50 transition">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </button>
+                    <button class="p-3 bg-white text-emerald-700 rounded-xl border border-emerald-300 hover:bg-emerald-50 transition">
+                        <i class="fas fa-file-pdf text-xl"></i>
+                    </button>
+                    <button class="p-3 bg-white text-emerald-700 rounded-xl border border-emerald-300 hover:bg-emerald-50 transition">
+                        <i class="fas fa-copy text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- QR Code Card -->
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl p-5">
+            <div class="flex items-center">
+                <div class="qr-code w-20 h-20 rounded-xl flex items-center justify-center mr-4">
+                    <i class="fas fa-qrcode text-white text-3xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 class="font-bold text-purple-900 text-lg">Client QR Code</h3>
+                    <p class="text-purple-700 text-sm">Scan to quickly access this profile</p>
+                    <button class="mt-2 px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition">
+                        <i class="fas fa-download mr-2"></i> Download QR
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- New Order Button -->
+        <div class="mt-6">
+            <button class="w-full py-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center text-lg">
+                <i class="fas fa-plus-circle mr-3"></i> Create New Order from This Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex justify-around">
+        <a href="client_list.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-users text-xl"></i>
+            <span class="text-xs mt-1">Clients</span>
+        </a>
+        <a href="camera_capture.html" class="text-gray-400 flex flex-col items-center">
+            <i class="fas fa-camera text-xl"></i>
+            <span class="text-xs mt-1">Camera</span>
+        </a>
+        <a href="client_profile.html" class="text-purple-600 flex flex-col items-center">
+            <i class="fas fa-user text-xl"></i>
+            <span class="text-xs mt-1">Profile</span>
+        </a>
+    </div>
+
+    <p class="mt-12 pb-20 text-center text-gray-400 text-sm">Week 1: Static Prototype | Screen 9 of 10</p>
+
+    <script>
+        // Tab Switching
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
+                
+                // Update active tab button
+                document.querySelectorAll('.tab-button').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show active tab content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                    content.classList.add('hidden');
+                });
+                
+                document.getElementById(`${tabId}Tab`).classList.remove('hidden');
+                document.getElementById(`${tabId}Tab`).classList.add('active');
+            });
+        });
+
+        // Share Menu
+        document.getElementById('shareMenu').addEventListener('click', function() {
+            const shareOptions = [
+                { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500' },
+                { name: 'PDF Report', icon: 'fas fa-file-pdf', color: 'text-red-500' },
+                { name: 'Copy Link', icon: 'fas fa-link', color: 'text-blue-500' },
+                { name: 'Print', icon: 'fas fa-print', color: 'text-gray-500' }
+            ];
+            
+            let message = 'Share options:\n\n';
+            shareOptions.forEach(option => {
+                message += `• ${option.name}\n`;
+            });
+            
+            const choice = prompt(message + '\nEnter option number (1-4):');
+            if (choice) {
+                const option = shareOptions[parseInt(choice) - 1];
+                if (option) {
+                    alert(`Sharing via ${option.name}... (simulated)`);
+                    // In real app: Implement actual sharing
+                }
+            }
+        });
+
+        // More Menu
+        document.getElementById('moreMenu').addEventListener('click', function() {
+            const options = [
+                'Edit Client Info',
+                'Add Measurement Note',
+                'Set Measurement Reminder',
+                'Duplicate Profile',
+                'Archive Client',
+                'Delete Profile'
+            ];
+            
+            let message = 'More options:\n\n';
+            options.forEach((option, index) => {
+                message += `${index + 1}. ${option}\n`;
+            });
+            
+            const choice = prompt(message + '\nEnter option number:');
+            if (choice === '1') {
+                // Edit Client Info
+                const newName = prompt('Enter new client name:', 'Amina Bello');
+                if (newName) {
+                    document.querySelector('h2.text-2xl').textContent = newName;
+                    alert('Client name updated!');
+                }
+            } else if (choice === '6') {
+                // Delete Profile
+                if (confirm('Are you sure? This will delete all measurements and photos.')) {
+                    alert('Profile deleted (simulated). Redirecting to client list...');
+                    setTimeout(() => {
+                        window.location.href = 'client_list.html';
+                    }, 1000);
+                }
+            } else if (choice) {
+                alert(`"${options[parseInt(choice) - 1]}" selected (simulated)`);
+            }
+        });
+
+        // Export buttons
+        document.querySelectorAll('button').forEach(btn => {
+            if (btn.innerHTML.includes('WhatsApp') || btn.innerHTML.includes('PDF') || btn.innerHTML.includes('Copy')) {
+                btn.addEventListener('click', function() {
+                    const format = this.innerHTML.includes('WhatsApp') ? 'WhatsApp' :
+                                  this.innerHTML.includes('PDF') ? 'PDF' : 'Text';
+                    
+                    alert(`Generating ${format} export...\n\nClient: Amina Bello\nMeasurements: 14\nFormat: ${format}\n\n(Simulated in prototype)`);
+                    
+                    // Simulated export content
+                    const exportContent = `=== TAILORFIT CLIENT PROFILE ===
+Client: Amina Bello
+Date: ${new Date().toLocaleDateString()}
+
+KEY MEASUREMENTS:
+• Bust: 92.4 cm (96% confidence)
+• Waist: 76.8 cm (94% confidence)
+• Hips: 98.5 cm (82% confidence)
+• Shoulder Width: 42.3 cm (91% confidence)
+
+FULL PROFILE: https://tailorfit.app/client/aminabello
+Generated by TailorFit AI`;
+                    
+                    if (format === 'Text') {
+                        navigator.clipboard.writeText(exportContent).then(() => {
+                            alert('Measurements copied to clipboard!');
+                        });
+                    }
+                });
+            }
+        });
+
+        // New Order button
+        document.querySelector('button').addEventListener('click', function() {
+            if (this.innerHTML.includes('Create New Order')) {
+                if (confirm('Create new order using these measurements?')) {
+                    alert('Opening order form... (simulated)\n\nClient measurements pre-loaded.');
+                    // In real app: Redirect to order creation page
+                }
+            }
+        });
+    </script>
+</body>
+</html>
